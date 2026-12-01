@@ -40,6 +40,9 @@ class AskResponse:
     conversation_id: Optional[int]
     #: Remaining fields of the answer, e.g. ``message_id`` and ``user_message_id``.
     extra: dict = field(default_factory=dict)
+    #: ``COMPLETED`` (``answer`` is filled) or ``IN_PROGRESS``: the answer is still being generated and
+    #: ``answer`` is empty; read it later with :meth:`RAGfly.get_answer` (``conversation_id``), without new quota.
+    status: str = "COMPLETED"
 
 
 @dataclass

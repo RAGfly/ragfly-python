@@ -335,7 +335,8 @@ class RAGfly:
         return AskResponse(
             answer=data.get("answer", ""),
             conversation_id=data.get("conversation_id"),
-            extra={k: v for k, v in data.items() if k not in {"answer", "conversation_id"}},
+            extra={k: v for k, v in data.items() if k not in {"answer", "conversation_id", "status"}},
+            status=data.get("status") or "COMPLETED",
         )
 
     def list_destinations(self) -> dict:

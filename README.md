@@ -17,14 +17,17 @@ from ragfly import RAGfly
 
 client = RAGfly(api_key="rf_...")
 
-# RAG end to end
-print(client.ask("What are the Q1 sales figures?").answer)
+# RAG end to end (a long answer returns status "IN_PROGRESS": see get_answer below)
+resp = client.ask("What are the Q1 sales figures?")
+print(resp.status, resp.answer)
 
 # Retrieval only
 results = client.search("maintenance contracts", limit=5)
 for doc in results.documents:
     print(doc.name, doc.max_similarity)
 ```
+
+`ask` waits up to about 25 seconds. A longer answer comes back with `status="IN_PROGRESS"`, its `conversation_id` and an empty `answer`; poll `get_answer(conversation_id)` every few seconds until `status` is `COMPLETED` (or `FAILED`). The question is charged once.
 
 ## Operations
 
@@ -55,7 +58,7 @@ Create an API key from [app.ragfly.ai](https://app.ragfly.ai) → API Keys. A ke
 | Session and documents | `session`, `set_active_workspace`, `unset_active_workspace`, `set_active_area`, `list_areas`, `list_locations`, `list_documents`, `get_document`, `document_edges`, `search`, `search_filtered` |
 | Collections | `list_collections`, `get_collection`, `refresh_collection`, `save_collection`, `compose_collections`, `read_collection` |
 | Queue, catalog, skills | `queue`, `list_runs`, `catalog`, `list_document_types`, `list_characteristics`, `get_function`, `list_skills`, `get_skill`, `run_skill` |
-| Answers and agents | `ask`, `agent_context`, `run_agent_tool` |
+| Answers and agents | `ask`, `get_answer`, `agent_context`, `run_agent_tool` |
 | Organization | `get_organization`, `update_organization`, `draft_organization` |
 | Usage, conversations, processes | `get_usage`, `list_conversations`, `delete_conversation`, `list_processes`, `get_process`, `update_process` |
 | Operations | `list_operations`, `get_operation`, `run_operation` |

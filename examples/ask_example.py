@@ -3,7 +3,17 @@ from ragfly import RAGfly
 
 client = RAGfly(api_key="rf_your_api_key")
 
-print(client.ask("What are the Q1 sales figures?").answer)
+import time
+
+resp = client.ask("What are the Q1 sales figures?")
+answer = resp.answer
+while resp.status == "IN_PROGRESS" and not answer:
+    time.sleep(10)  # the server keeps generating it; reading it again costs no quota
+    later = client.get_answer(resp.conversation_id)
+    if later["status"] != "IN_PROGRESS":
+        answer = later.get("answer") or f"[{later['status']}]"
+        break
+print(answer)
 
 results = client.search("maintenance contracts", limit=5)
 print(f"\n{results.total_documents} documents found")

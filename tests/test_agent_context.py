@@ -43,6 +43,23 @@ def test_search_and_ask_map_the_english_contract():
     assert result.documents[0].chunks[0].text == "clause"
     assert answer.answer == "Yes." and answer.conversation_id == 9
     assert answer.extra == {"citations": []}
+    assert answer.status == "COMPLETED"
+
+
+def test_ask_in_progress_then_get_answer():
+    # A slow answer: ask returns IN_PROGRESS with the conversation; get_answer delivers it later.
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/v1/ask":
+            return httpx.Response(200, json={"status": "IN_PROGRESS", "conversation_id": 7, "answer": ""})
+        assert request.url.path == "/v1/conversations/7/answer"
+        return httpx.Response(200, json={"status": "COMPLETED", "conversation_id": 7, "answer": "Done."})
+
+    with RAGfly(api_key="rf_test", base_url="https://example.test", transport=httpx.MockTransport(handler)) as client:
+        first = client.ask("Slow question?")
+        later = client.get_answer(first.conversation_id)
+
+    assert first.status == "IN_PROGRESS" and first.answer == "" and "status" not in first.extra
+    assert later["status"] == "COMPLETED" and later["answer"] == "Done."
 
 
 def test_agent_context_ignores_layer_fields_it_does_not_know():
