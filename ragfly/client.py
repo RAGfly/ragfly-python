@@ -406,6 +406,12 @@ class RAGfly:
     def list_conversations(self, *, function_code: Optional[str] = None, limit: int = 50) -> dict:
         return self._request("GET", "/v1/conversations", params={"function_code": function_code, "limit": limit})
 
+    def get_answer(self, conversation_id: int) -> dict:
+        """Answer to the last question of a conversation: ``status`` COMPLETED (with ``answer``),
+        IN_PROGRESS (still being generated), FAILED or NO_QUESTION. Use it after an ``ask`` that returned
+        IN_PROGRESS or whose connection dropped. Reading it does not use quota again."""
+        return self._request("GET", f"/v1/conversations/{_segment(conversation_id)}/answer")
+
     def delete_conversation(self, conversation_id: int) -> Any:
         return self._request("DELETE", f"/v1/conversations/{_segment(conversation_id)}")
 
