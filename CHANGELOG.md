@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 — 2026-12-05
 
+- First stable release: from here on, a breaking change to the public methods only ships in a new major version.
 - New `ingest_public_url(url, idempotency_key, workspace_code=None)`: downloads and ingests one HTTPS document that anyone can open without credentials (`POST /v1/documents/public-url`). The key travels in the `Idempotency-Key` header; repeating it returns the same ingestion. Not refreshed automatically: send a new key to refresh. Needs document upload permission.
 - New `public_url_ingestion_status(process_code)`: status of an earlier ingestion, without fetching again (`GET /v1/documents/public-url/{process_code}`).
 - New `save_search_as_collection(query, max_documents=, name=, collection_type=, collection_id=, filter=, location_code=)`: runs a search again and keeps its candidates as a new collection (`POST /v1/collections/from-search`).
