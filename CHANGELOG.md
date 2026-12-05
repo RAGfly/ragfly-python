@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 — 2026-12-05
+
+- `search()` and `search_filtered()` no longer drop the fields they do not name. `SearchResult.answering_guide_reminder` carries the reminder of a country corpus, and `SearchResult.extra` the rest of the response (`destination`, `coverage`, `validity_period`, `candidate_overview`). `Document.extra` carries the rest of each document, including `validity` (whether it applies on the searched date, e.g. `NOT_VALID` with `not_valid_reason`) and `original_rerank_score`. `Chunk.open_url` opens the original at that chunk. All default to empty: existing code keeps working.
+
 ## 1.0.0 — 2026-12-05
 
 - First stable release: from here on, a breaking change to the public methods only ships in a new major version.

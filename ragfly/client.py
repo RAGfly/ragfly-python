@@ -10,6 +10,11 @@ from .models import AgentContext, AgentLayer, AskResponse, Chunk, Document, Sear
 DEFAULT_BASE_URL = "https://api.ragfly.ai"
 #: Default interface function for ``ask()`` (sets the conversation's LLM model).
 DEFAULT_FUNCTION = "CHAT-USER"
+# Fields mapped to named attributes; the rest of each object goes to its ``extra``.
+_DOCUMENT_FIELDS = frozenset({
+    "code", "name", "summary", "location", "url", "rrf_score", "max_similarity", "rerank_score", "fs", "chunks",
+})
+_SEARCH_FIELDS = frozenset({"documents", "total_documents", "total_chunks", "duration_ms", "answering_guide_reminder"})
 CLIENT_HEADER = {"X-RAGfly-Client": "sdk-python"}
 
 
@@ -225,9 +230,11 @@ class RAGfly:
                 rerank_score=d.get("rerank_score"),
                 fs=d.get("fs"),
                 chunks=[
-                    Chunk(text=c.get("text", ""), page=c.get("page"), extra=c.get("extra") or {})
+                    Chunk(text=c.get("text", ""), page=c.get("page"), extra=c.get("extra") or {},
+                          open_url=c.get("open_url"))
                     for c in d.get("chunks") or []
                 ],
+                extra={k: v for k, v in d.items() if k not in _DOCUMENT_FIELDS},
             )
             for d in data.get("documents") or []
         ]
@@ -237,6 +244,8 @@ class RAGfly:
             total_chunks=data.get("total_chunks", 0),
             duration_ms=data.get("duration_ms"),
             documents=documents,
+            answering_guide_reminder=data.get("answering_guide_reminder"),
+            extra={k: v for k, v in data.items() if k not in _SEARCH_FIELDS},
         )
 
     def ingest_public_url(
