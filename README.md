@@ -55,8 +55,8 @@ Create an API key from [app.ragfly.ai](https://app.ragfly.ai) → API Keys. A ke
 
 | Area | Methods |
 |------|---------|
-| Session and documents | `session`, `set_active_workspace`, `unset_active_workspace`, `set_active_area`, `list_areas`, `list_locations`, `list_documents`, `get_document`, `document_edges`, `search`, `search_filtered` |
-| Collections | `list_collections`, `get_collection`, `refresh_collection`, `save_collection`, `compose_collections`, `read_collection` |
+| Session and documents | `session`, `set_active_workspace`, `unset_active_workspace`, `set_active_area`, `list_areas`, `list_locations`, `list_documents`, `get_document`, `document_edges`, `search`, `search_filtered`, `ingest_public_url`, `public_url_ingestion_status` |
+| Collections | `list_collections`, `get_collection`, `refresh_collection`, `save_collection`, `compose_collections`, `read_collection`, `save_search_as_collection` |
 | Queue, catalog, skills | `queue`, `list_runs`, `catalog`, `list_document_types`, `list_characteristics`, `get_function`, `list_skills`, `get_skill`, `run_skill` |
 | Answers and agents | `ask`, `get_answer`, `get_answering_guide`, `agent_context`, `run_agent_tool` |
 | Organization | `get_organization`, `update_organization`, `draft_organization` |

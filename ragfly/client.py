@@ -73,12 +73,16 @@ class RAGfly:
 
     # ── Transport ────────────────────────────────────────────────────────────
 
-    def _request(self, method: str, path: str, *, params: Optional[dict] = None, body: Any = None) -> Any:
+    def _request(
+        self, method: str, path: str, *, params: Optional[dict] = None, body: Any = None,
+        headers: Optional[dict] = None,
+    ) -> Any:
         resp = self._http.request(
             method,
             f"{self._base_url}{path}",
             params=_query(params or {}) or None,
             json=body,
+            headers=headers,
         )
         if resp.status_code >= 400:
             try:
@@ -235,6 +239,35 @@ class RAGfly:
             documents=documents,
         )
 
+    def ingest_public_url(
+        self,
+        url: str,
+        idempotency_key: str,
+        *,
+        workspace_code: Optional[str] = None,
+        confirm_public_content: bool = False,
+    ) -> dict:
+        """Download and ingest one HTTPS document that anyone can open without credentials.
+
+        It declares the document public for its AI preparation; the indexed copy stays inside your
+        organization and workspace. The URL is not refreshed automatically: ask again with a new
+        ``idempotency_key`` to refresh it. Repeating the same key returns the same ingestion
+        (``idempotent: true``). Returns ``process_code``, ``status`` (PENDING, IN_PROGRESS, COMPLETED or
+        ERROR) and ``document_code`` when known; follow it with :meth:`public_url_ingestion_status`.
+        ``workspace_code`` must be the active workspace. ``confirm_public_content`` is deprecated and
+        ignored. Needs document upload permission."""
+        body = _compact({
+            "url": url, "workspace_code": workspace_code,
+            "confirm_public_content": True if confirm_public_content else None,
+        })
+        return self._request(
+            "POST", "/v1/documents/public-url", body=body, headers={"Idempotency-Key": idempotency_key}
+        )
+
+    def public_url_ingestion_status(self, process_code: str) -> dict:
+        """Status of an earlier :meth:`ingest_public_url`, without fetching the URL again."""
+        return self._request("GET", f"/v1/documents/public-url/{_segment(process_code)}")
+
     # ── Collections ──────────────────────────────────────────────────────────
 
     def list_collections(self, *, limit: int = 20) -> dict:
@@ -245,6 +278,30 @@ class RAGfly:
 
     def refresh_collection(self, collection_id: int) -> dict:
         return self._request("POST", f"/v1/collections/{_segment(collection_id)}/refresh")
+
+    def save_search_as_collection(
+        self,
+        query: str,
+        *,
+        max_documents: Optional[int] = None,
+        name: Optional[str] = None,
+        collection_type: Optional[str] = None,
+        collection_id: Optional[int] = None,
+        filter: Optional[dict] = None,
+        location_code: Optional[str] = None,
+    ) -> dict:
+        """Run a search again and keep its candidate documents as a new collection of the active workspace.
+
+        Call it only when the person wants to keep that set: :meth:`search` stores nothing. The collection is a
+        snapshot with no criterion, so :meth:`refresh_collection` does not apply. Only documents you can see are
+        saved; with no candidates nothing is created (``created: false``). ``max_documents`` 1 to 200 (server
+        default 100); ``name`` defaults to the query; ``collection_type`` ``"SAVED"`` (default) or
+        ``"TEMPORARY"``; ``collection_id``, ``filter`` and ``location_code`` narrow the search as in
+        :meth:`search_filtered`."""
+        return self._request("POST", "/v1/collections/from-search", body=_compact({
+            "query": query, "max_documents": max_documents, "name": name, "collection_type": collection_type,
+            "collection_id": collection_id, "filter": filter, "location_code": location_code,
+        }))
 
     def save_collection(self, collection_id: int) -> dict:
         return self._request("POST", f"/v1/collections/{_segment(collection_id)}/save")
