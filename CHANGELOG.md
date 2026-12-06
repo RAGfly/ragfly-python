@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 — 2026-12-06
 
 - `get_answering_guide()` accepts `workspace_code`: the guide of one workspace, yours or of a published corpus. Omitted, it is still your active workspace. Requires a RAGfly Cloud that serves the parameter; an older one ignores it.
 
