@@ -410,15 +410,20 @@ class RAGfly:
         regulatory areas, and whether reading them is enabled for your organization."""
         return self._request("GET", "/v1/destinations")
 
-    def get_answering_guide(self, *, module: Optional[str] = None, country: Optional[str] = None) -> dict:
-        """How to answer from a corpus with your own model after ``search``: the rules of the application
-        that owns it (for example, how to treat dates and validity in regulation), then a check to run on
-        every draft against the search results, with a second search when something is missing. Read it
-        once before your first answer; it comes in the language of your account.
+    def get_answering_guide(self, *, module: Optional[str] = None, country: Optional[str] = None,
+                            workspace_code: Optional[str] = None) -> dict:
+        """How to answer from a corpus with your own model after ``search``: the instructions of its
+        application, organization and workspace, how to open each original by type of location, then a
+        check to run on every draft against the search results, with a second search when something is
+        missing. Read it once per workspace before your first answer; it comes in the language of your
+        account.
 
         ``module``: ``"regulation"`` for a published corpus (with ``country``, e.g. ``"CL"``) or
-        ``"private"`` for your own documents. Omitted: the corpus your searches read by default."""
-        return self._request("GET", "/v1/answering-guide", params={"module": module, "country": country})
+        ``"private"`` for your own documents. Omitted: the corpus your searches read by default.
+        ``workspace_code``: the workspace whose guide you want. Omitted: your active workspace, or the
+        default one of the published corpus. One you cannot read raises ``RAGflyError`` (404)."""
+        return self._request("GET", "/v1/answering-guide",
+                             params={"module": module, "country": country, "workspace_code": workspace_code})
 
     def agent_context(self, *, function_profile: str = "user_chat") -> AgentContext:
         """The authenticated prompt, identity and tools for an agent."""

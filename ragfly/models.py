@@ -36,7 +36,7 @@ class SearchResult:
     total_chunks: int
     duration_ms: Optional[float]
     documents: list[Document]
-    #: On a country corpus: read :meth:`RAGfly.get_answering_guide` once and check your draft.
+    #: Read :meth:`RAGfly.get_answering_guide` once per workspace and check your draft.
     answering_guide_reminder: Optional[str] = None
     #: Other fields of the search response as the API sends them, e.g. ``destination``, ``coverage``,
     #: ``validity_period`` and ``candidate_overview``.
