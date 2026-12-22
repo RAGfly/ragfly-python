@@ -324,11 +324,19 @@ class RAGfly:
             "name": name, "collection_type": collection_type,
         })
 
-    def read_collection(self, collection_id: int, *, resolution: str = "manifest", query: str = "", limit: int = 50) -> dict:
-        """``resolution``: count, manifest, chunks or text."""
+    def create_collection_from_references(
+        self, references: list[dict], *, name: Optional[str] = None, collection_type: Optional[str] = None,
+    ) -> dict:
+        """Save the exact document and optional chunk references, without searching again."""
+        return self._request("POST", "/v1/collections/from-references", body=_compact({
+            "references": references, "name": name, "collection_type": collection_type,
+        }))
+
+    def read_collection(self, collection_id: int, *, resolution: str = "manifest", query: str = "", limit: int = 50, page: Optional[int] = None) -> dict:
+        """Read count, manifest, chunks, text, or saved references by page."""
         return self._request(
             "POST", f"/v1/collections/{_segment(collection_id)}/read",
-            body={"resolution": resolution, "query": query, "limit": limit},
+            body=_compact({"resolution": resolution, "query": query, "limit": limit, "page": page}),
         )
 
     # ── Queue, catalog and skills ────────────────────────────────────────────
