@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- New `create_collection_from_answer(conversation_id, message_id, name=, collection_type=)`: saves the exact fragments behind an answer that offered a collection, without searching again (`POST /v1/collections/from-answer`). `get_answer()` returns the `message_id`. Repeating the call returns the same collection with `reused: True`. An answer with no saved selection raises `RAGflyError` (404).
+- New `create_collection_from_references(references, name=, collection_type=)`: saves the documents, and optionally the chunks, you list (`POST /v1/collections/from-references`).
+- `read_collection()` accepts `resolution="references"` and `page`.
+
 ## 1.1.0 — 2026-12-06
 
 - `get_answering_guide()` accepts `workspace_code`: the guide of one workspace, yours or of a published corpus. Omitted, it is still your active workspace. Requires a RAGfly Cloud that serves the parameter; an older one ignores it.
