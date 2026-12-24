@@ -332,6 +332,15 @@ class RAGfly:
             "references": references, "name": name, "collection_type": collection_type,
         }))
 
+    def create_collection_from_answer(
+        self, conversation_id: int, message_id: int, *, name: str = "", collection_type: str = "TEMPORARY",
+    ) -> dict:
+        """Save references from an existing answer without running another search."""
+        return self._request("POST", "/v1/collections/from-answer", body={
+            "conversation_id": conversation_id, "message_id": message_id,
+            "name": name, "collection_type": collection_type,
+        })
+
     def read_collection(self, collection_id: int, *, resolution: str = "manifest", query: str = "", limit: int = 50, page: Optional[int] = None) -> dict:
         """Read count, manifest, chunks, text, or saved references by page."""
         return self._request(
